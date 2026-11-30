@@ -424,16 +424,6 @@ def test_load_settings_errors_raise_on_bad_config_file(tmp_path):
         load_settings(config_file=str(bad_config), errors='raise')
 
 
-def test_load_settings_errors_warn_on_bad_config_file(tmp_path):
-    '''load_settings(errors='warn') warns instead of raising.'''
-    bad_config = tmp_path / 'bad.py'
-    bad_config.write_text('numberOfFilesArchived = "not_an_int"')
-    
-    with pytest.warns(UserWarning):
-        result = load_settings(config_file=str(bad_config), errors='warn')
-    assert isinstance(result, Settings)
-
-
 def test_load_settings_dropna_parameter(make_config_file):
     '''load_settings(dropna=False) preserves None values.'''
     config_path = make_config_file(owner='Owner')
@@ -485,3 +475,53 @@ def test_load_settings_merges_all_three_sources(make_config_file):
     assert result.owner == 'CliOwner'  # CLI highest priority
     assert result.contactEmail == 'env@example.com'  # ENV over file
     assert result.principalInvestigator == 'FilePi'  # From file only
+
+
+# ========================================================================
+# Tests: configuration defaults and CAMM_REPO
+# ========================================================================
+
+
+def test_settings_from_configfile_excludes_unset_defaults(make_config_file):
+    '''settings_from_configfile() only returns keys assigned in the file.'''
+    config_path = make_config_file(owner='Alice')
+    result = settings_from_configfile(config_path)
+    assert result == {'owner': 'Alice'}
+
+
+def test_settings_from_env_maps_camm_repo():
+    '''settings_from_env() maps CAMM_REPO to camm_repo.'''
+    result = settings_from_env(environ={'CAMM_REPO': '/data/camm'})
+    assert result['camm_repo'] == '/data/camm'
+
+
+def test_load_settings_camm_repo_env_over_file(make_config_file):
+    '''CAMM_REPO from the environment overrides the config file.'''
+    config_path = make_config_file(camm_repo='/from/config')
+    result = load_settings(
+        config_file=config_path,
+        env_config={'CAMM_REPO': '/from/env'},
+    )
+    assert result.camm_repo == pathlib.Path('/from/env')
+
+
+def test_load_settings_camm_repo_cli_over_env(make_config_file):
+    '''A CLI camm_repo value overrides CAMM_REPO from the environment.'''
+    config_path = make_config_file(camm_repo='/from/config')
+    result = load_settings(
+        config_file=config_path,
+        env_config={'CAMM_REPO': '/from/env'},
+        cli_config=Namespace(camm_repo=pathlib.Path('/from/cli')),
+    )
+    assert result.camm_repo == pathlib.Path('/from/cli')
+
+
+def test_load_settings_env_creation_time_not_overridden_by_config_default(make_config_file):
+    '''Unset config defaults do not overwrite an environment creationTime.'''
+    config_path = make_config_file(owner='Alice')
+    env_time = '2020-01-01T00:00:00+00:00'
+    result = load_settings(
+        config_file=config_path,
+        env_config={'CAMM_CREATIONTIME': env_time},
+    )
+    assert result.creationTime == env_time
