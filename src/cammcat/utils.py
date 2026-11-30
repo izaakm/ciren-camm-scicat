@@ -1,8 +1,6 @@
 import hashlib
 import logging
 import os
-import os
-import shutil
 import shutil
 import stat
 import sys
@@ -312,7 +310,7 @@ class Checksums:
         root = root or self.root
         for key, item in self.data.items():
             relpath = item['filepath']
-            filepath = self.root / relpath
+            filepath = root / relpath
             try:
                 hash = self._hash_func(filepath)
                 if hash == item[f'{self.algorithm}sum']:
