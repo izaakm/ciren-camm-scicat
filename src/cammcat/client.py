@@ -3,20 +3,22 @@ import json
 import requests
 import warnings
 
+from typing import Optional, Union
 from urllib.parse import quote_plus
 
-from pyscicat.client import *
-
-from pyscicat.model import (
-    Attachment,
-    CreateDatasetOrigDatablockDto,
-    DataFile,
-    DatasetType,
-    Ownable,
-    RawDataset,
-)
+from pyscicat.client import ScicatClient, ScicatCommError, ScicatLoginError
+from pyscicat.model import Dataset, DerivedDataset, RawDataset
 
 logger = logging.getLogger(__name__)
+
+
+def _safe_headers(headers):
+    '''Return headers with credentials redacted for logging.'''
+    return {
+        key: '<redacted>' if key.casefold() == 'authorization' else value
+        for key, value in headers.items()
+    }
+
 
 # ========================================================================
 # Client
@@ -164,7 +166,7 @@ class CAMMClient(ScicatClient):
         )
         if not res.ok:
             logger.debug(f'url => {res.url}')
-            logger.debug(f'headers => {self._headers}')
+            logger.debug('headers => %s', _safe_headers(self._headers))
             # logger.debug(res.content)
             content = json.loads(res.content.decode())
             logger.debug(f'content.message => {content["message"]}')
@@ -306,7 +308,7 @@ class CAMMClient(ScicatClient):
             headers=self._headers
         )
         self._headers["Authorization"] = f"Bearer {self._token}"
-        logger.debug(self._headers)
+        logger.debug('headers => %s', _safe_headers(self._headers))
 
     def get_token(self, base_url, username, password, headers={}):
         """
