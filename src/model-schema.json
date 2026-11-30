@@ -187,9 +187,104 @@
     "ScientificMetadata": {
       "additionalProperties": true,
       "properties": {
+        "authors": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Authors"
+        },
+        "cell_angle_alpha": {
+          "default": null,
+          "title": "Cell Angle Alpha",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cell_angle_beta": {
+          "default": null,
+          "title": "Cell Angle Beta",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cell_angle_gamma": {
+          "default": null,
+          "title": "Cell Angle Gamma",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cell_length_a": {
+          "default": null,
+          "title": "Cell Length A",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cell_length_b": {
+          "default": null,
+          "title": "Cell Length B",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cell_length_c": {
+          "default": null,
+          "title": "Cell Length C",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cell_volume": {
+          "default": null,
+          "title": "Cell Volume",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "chemical_formula": {
           "default": null,
           "title": "Chemical Formula",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chemical_name": {
+          "default": null,
+          "title": "Chemical Name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "crystal_system": {
+          "default": null,
+          "title": "Crystal System",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data_block": {
+          "default": null,
+          "title": "Data Block",
           "type": [
             "string",
             "null"
@@ -206,9 +301,25 @@
           ],
           "default": null
         },
+        "database_code": {
+          "default": null,
+          "title": "Database Code",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "date": {
           "default": null,
           "title": "Date",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doi": {
+          "default": null,
+          "title": "Doi",
           "type": [
             "string",
             "null"
@@ -222,9 +333,41 @@
             "null"
           ]
         },
+        "file_name": {
+          "default": null,
+          "title": "File Name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "formula_sum": {
+          "default": null,
+          "title": "Formula Sum",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "formula_weight": {
+          "default": null,
+          "title": "Formula Weight",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "instrument_name": {
           "default": null,
           "title": "Instrument Name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "journal": {
+          "default": null,
+          "title": "Journal",
           "type": [
             "string",
             "null"
@@ -235,6 +378,46 @@
           "title": "Pressure",
           "type": [
             "number",
+            "null"
+          ]
+        },
+        "pressure_kPa": {
+          "default": null,
+          "title": "Pressure Kpa",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "publication_title": {
+          "default": null,
+          "title": "Publication Title",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "publication_year": {
+          "default": null,
+          "title": "Publication Year",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "r_factor": {
+          "default": null,
+          "title": "R Factor",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "radiation_type": {
+          "default": null,
+          "title": "Radiation Type",
+          "type": [
+            "string",
             "null"
           ]
         },
@@ -252,6 +435,22 @@
         "sample_name": {
           "default": null,
           "title": "Sample Name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "space_group": {
+          "default": null,
+          "title": "Space Group",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "space_group_number": {
+          "default": null,
+          "title": "Space Group Number",
           "type": [
             "string",
             "null"
@@ -277,6 +476,30 @@
           "title": "Temperature",
           "type": [
             "number",
+            "null"
+          ]
+        },
+        "temperature_K": {
+          "default": null,
+          "title": "Temperature K",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wavelength": {
+          "default": null,
+          "title": "Wavelength",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "z_value": {
+          "default": null,
+          "title": "Z Value",
+          "type": [
+            "string",
             "null"
           ]
         }
