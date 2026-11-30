@@ -11,9 +11,6 @@ import warnings
 
 from cammcat.settings import (
     _env_camm_config_file,
-    _env_camm_token,
-    _env_camm_username,
-    _env_camm_password,
     _env_camm_base_url,
     _env_camm_repo
 )
@@ -29,13 +26,8 @@ def cli_add_dataset_to_repository(args):
     Add dataset to the CAMM repository. The default is to copy the entire
     contents of given source directory (or file).
     '''
-    import os
-
     from cammcat.settings import load_settings
-    from cammcat.models import new_dataset, get_data_block
-    from cammcat.client import get_client
     from cammcat import utils
-    from pyscicat.client import ScicatCommError
 
     settings = load_settings(
         config_file=args.config_file,
@@ -221,12 +213,11 @@ def cli_create(args):
 
 
 def cli_config(args):
-    # Placeholder.
-    return 0
+    raise NotImplementedError('Config command not implemented yet.')
 
 
 def cli_config_list(args):
-    from cammcat.settings import load_config, load_settings
+    from cammcat.settings import load_settings
 
     if not args.config_file:
         warnings.warn('--config-file is not set.')
@@ -299,7 +290,6 @@ def cli_show(args):
 def cli_login(args):
     from cammcat.settings import load_settings
     from cammcat.client import get_client
-    from cammcat.models import ListOfDatasets
 
     settings = load_settings(
         config_file=args.config_file,
@@ -357,9 +347,12 @@ def cli_list(args):
 
 
 def cli_list_files(args):
-    import json
     from cammcat.settings import load_settings
     from cammcat.client import get_client
+
+    if not args.dataset_id:
+        sys.tracebacklimit = 0
+        raise ValueError('At least one dataset PID is required.')
 
     settings = load_settings(
         config_file=args.config_file,
@@ -403,7 +396,7 @@ def cli_model(args):
 
 
 def cli_update(args):
-    raise NotImplementedError
+    raise NotImplementedError('Update command not implemented yet.')
 
 
 def parse_log_level(value, default=logging.WARNING):
@@ -507,7 +500,10 @@ def cli():
     )
     parse_attach_datafiles.set_defaults(func=cli_attach_datafiles_to_dataset)
 
-    parse_create = subparsers.add_parser('create')
+    parse_create = subparsers.add_parser(
+        'create',
+        help='Create a new dataset metadata record in SciCat.'
+    )
     parse_create.set_defaults(func=cli_create)
 
     parse_config = subparsers.add_parser('config')
