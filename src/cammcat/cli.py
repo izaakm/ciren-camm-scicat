@@ -44,8 +44,8 @@ def cli_add_dataset_to_repository(args):
     if args.sourceFolder:
         if args.sourceFolder.is_dir():
             # --sourceFolder /path/to/dirname
-            # dest:          $CAMM_REPO/dirname
-            # checksums:     $CAMM_REPO/checksums.sha256
+            # dest:          $CAMM_REPO/<key[:2]>/<key[2:]>/dirname
+            # checksums:     $CAMM_REPO/<key[:2]>/<key[2:]>/checksums.sha256
             source = args.sourceFolder
             source_name = args.sourceFolder.name
             # For checksums
@@ -58,8 +58,8 @@ def cli_add_dataset_to_repository(args):
         if args.sourceFile.is_file():
             # The final path for a *file* is differnt:
             # --sourceFile /path/to/filename.csv
-            # dest:        $CAMM_REPO/filename/filename.csv
-            # checksums:   $CAMM_REPO/checksums.sha256
+            # dest:        $CAMM_REPO/<key[:2]>/<key[2:]>/filename/filename.csv
+            # checksums:   $CAMM_REPO/<key[:2]>/<key[2:]>/checksums.sha256
             source = args.sourceFile
             source_name = args.sourceFile.stem
             # For checksums
@@ -108,9 +108,11 @@ def cli_add_dataset_to_repository(args):
     )
 
     if args.checksums or args.verify_checksums:
-        # Write the checksums next to the destination directory:
-        #     repo/toy
-        #     repo/toy.checksums
+        # Write the checksums next to the destination directory, outside the
+        # read-only dataset tree:
+        #     repo/<key[:2]>/<key[2:]>/toy
+        #     repo/<key[:2]>/<key[2:]>/checksums.sha256
+        # Checksums.write() makes the checksum file read-only.
         checksums.root = dest.parent
 
         if args.sourceFile:
