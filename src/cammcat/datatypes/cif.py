@@ -1,7 +1,6 @@
 import gemmi
 
 from pathlib import Path
-from typing import Any
 
 
 # Mapping: output field -> possible CIF tag names, in preference order.

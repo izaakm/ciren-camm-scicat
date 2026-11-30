@@ -4,17 +4,13 @@ from collections import UserList
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from pyscicat.model import (
-    Attachment,
     CreateDatasetOrigDatablockDto,
     DataFile,
-    DatasetType,
-    DerivedDataset,
-    Ownable,
     RawDataset,
 )
 

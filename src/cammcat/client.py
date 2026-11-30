@@ -6,7 +6,7 @@ import warnings
 from typing import Optional, Union
 from urllib.parse import quote_plus
 
-from pyscicat.client import ScicatClient, ScicatCommError, ScicatLoginError
+from pyscicat.client import ScicatClient, ScicatLoginError
 from pyscicat.model import Dataset, DerivedDataset, RawDataset
 
 logger = logging.getLogger(__name__)
