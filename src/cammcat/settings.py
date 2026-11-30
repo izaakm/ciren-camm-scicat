@@ -350,7 +350,14 @@ def load_settings(config_file=None, env_config=None, cli_config=None, dropna=Tru
             else:
                 warnings.warn(str(e))
 
-    settings = merge_settings(*configs, dropna=dropna)
+    try:
+        settings = merge_settings(*configs, dropna=dropna)
+    except Exception as e:
+        if errors == 'raise':
+            raise
+        # Merged validation failed; warn and fall back to an empty Settings.
+        warnings.warn(str(e))
+        settings = Settings()
 
     # This probably needs to be implemented separately for each cli command.
     # if errors != 'ignore':
