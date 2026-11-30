@@ -161,7 +161,8 @@ def get_metadata_from_cif_file(filepath):
     Extract commonly used metadata from the first data block of a CIF.
 
     Values are returned as strings so crystallographic uncertainty notation,
-    such as ``12.345(6)``, is preserved. Missing values are returned as None.
+    such as ``12.345(6)``, is preserved. Authors are returned as a list of
+    strings. Missing values are returned as None or an empty list.
     '''
     path = Path(filepath)
     document = gemmi.cif.read_file(str(path))
