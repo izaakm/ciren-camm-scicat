@@ -3,7 +3,7 @@ SHELL := /bin/bash
 CONDA_ENV ?= $(shell grep '^name:' environment.yml | sed -e 's/^name: //')
 CONDA_RUN := conda run -n $(CONDA_ENV)
 
-PYTHON_VERSION ?= 3.14
+PYTHON ?= python3
 VENV := .venv
 
 .PHONY: dev
@@ -23,7 +23,7 @@ environment.yml:
 .PHONY: venv
 venv:
 	rm -rf $(VENV)
-	python3 -m venv --copies $(VENV)
+	$(PYTHON) -m venv $(VENV)
 	$(VENV)/bin/python -m pip install --upgrade pip
 	$(VENV)/bin/python -m pip install -e '.[dev]'
 
