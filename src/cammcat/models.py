@@ -62,16 +62,43 @@ class DataOrigin(CaseInsensitiveEnum):
 #     pass
 
 class ScientificMetadata(BaseModel, extra='allow'):
+    authors: Optional[list[str]] = None
+    cell_angle_alpha: Optional[str] = None
+    cell_angle_beta: Optional[str] = None
+    cell_angle_gamma: Optional[str] = None
+    cell_length_a: Optional[str] = None
+    cell_length_b: Optional[str] = None
+    cell_length_c: Optional[str] = None
+    cell_volume: Optional[str] = None
     chemical_formula: Optional[str] = None
+    chemical_name: Optional[str] = None
+    crystal_system: Optional[str] = None
+    data_block: Optional[str] = None
     data_origin: Optional[DataOrigin] = None
+    database_code: Optional[str] = None
     date: Optional[str] = None
+    doi: Optional[str] = None
     experiment_type: Optional[str] = None
+    file_name: Optional[str] = None
+    formula_sum: Optional[str] = None
+    formula_weight: Optional[str] = None
     instrument_name: Optional[str] = None
+    journal: Optional[str] = None
     pressure: Optional[float] = None
+    pressure_kPa: Optional[str] = None
+    publication_title: Optional[str] = None
+    publication_year: Optional[str] = None
+    r_factor: Optional[str] = None
+    radiation_type: Optional[str] = None
     research_domain: Optional[ResearchDomain] = None
     sample_name: Optional[str] = None
+    space_group: Optional[str] = None
+    space_group_number: Optional[str] = None
     technique: Optional[list[Technique]] = None
     temperature: Optional[float] = None
+    temperature_K: Optional[str] = None
+    wavelength: Optional[str] = None
+    z_value: Optional[str] = None
 
     def model_dump(self, *args, **kwargs):
         # At the time of writing, there is no way to set `mode="json"` as the default.
@@ -157,13 +184,13 @@ class CAMMDataset(RawDataset):
         return super().model_dump(*args, **kwargs)
 
     def to_json(self):
-        pass
+        raise NotImplementedError('JSON export is not implemented yet.')
 
     def to_yaml(self):
-        pass
+        raise NotImplementedError('YAML export is not implemented yet.')
 
     def to_text(self):
-        pass
+        raise NotImplementedError('Text export is not implemented yet.')
 
 
 class ListOfDatasets(UserList):
