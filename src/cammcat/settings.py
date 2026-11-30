@@ -21,49 +21,6 @@ _env_camm_base_url = 'CAMM_BASE_URL'
 _env_camm_repo = "CAMM_REPO"
 
 
-# # owner vs contact ??? ~> PI? ~> createdBy?
-# example_config: dict[str, Any] = {
-#     'contactEmail': 'izaak@utk.edu',  # Required
-#     'creationLocation': 'University of Tennessee, Knoxville',  # Required
-#     'creationTime': None,  # Required
-#     'owner': 'Izaak Miller',  # Required
-#     'sourceFolder': None,  # Required
-#     'principalInvestigator': 'Adrian del Maestro',  # Required
-#     'ownerGroup': 'CAMM',  # Required
-#     'accessGroups': [],
-#     'classification': None,
-#     'createdAt': None,
-#     'createdBy': None,
-#     'dataFormat': None,
-#     'datasetName': None,
-#     'description': None,
-#     'endTime': None,
-#     'history': [],
-#     'instrumentGroup': None,
-#     'instrumentId': None,
-#     'isPublished': False,
-#     'keywords': [],
-#     'license': None,
-#     'numberOfFiles': None,
-#     'numberOfFilesArchived': -1,
-#     'orcidOfOwner': '0000-0000-0000-0000',
-#     'ownerEmail': 'izaak@utk.edu',
-#     'packedSize': -1,
-#     'pid': None,  # ????
-#     'proposalId': None,
-#     'sampleId': None,
-#     'scientificMetadata': {},
-#     'sharedWith': [],
-#     'size': None,
-#     'sourceFolderHost': None,
-#     'techniques': [],
-#     'type': 'raw',
-#     'updatedAt': None,
-#     'updatedBy': None,
-#     'validationStatus': None,
-#     'version': None,
-# }
-
 # owner vs contact ??? ~> PI? ~> createdBy?
 # This is actually a list of "metadata" attributes for a dataset, not
 # "settings" that control the behavior of this library.
@@ -110,9 +67,9 @@ list_of_settings: List[str] = [
     'version',
 ]
 
-# Use the keys from the example config, e.g.:
+# Use the names of the settings above, e.g.:
 # { 'CAMM_OWNEREMAIL': 'ownerEmail', ... }
-env2setting = {f'CAMM_{setting.upper()}': setting for setting in list_of_settings} 
+env2setting = {f'CAMM_{setting.upper()}': setting for setting in list_of_settings}
 env2setting[_env_camm_config_file] = 'config_file'
 env2setting[_env_camm_token] = 'token'
 env2setting[_env_camm_username] = 'username'
@@ -142,26 +99,6 @@ def standardize_setting_names(settings, errors='raise'):
 # ========================================================================
 # Config
 # ========================================================================
-# def load_config(path: str):
-#     '''
-#     Load the config file as a `config` module.
-#
-#     A simpler alternative to this is `runpy.run_path(path)`, but the object it produces is messy.
-#     '''
-#     if not path:
-#         sys.tracebacklimit = 0
-#         raise ValueError(f'You must provide a path for the config file or set "{_env_camm_config_file}".')
-#     path = Path(path).expanduser().resolve()
-#     spec = importlib.util.spec_from_file_location("configfile", path)
-#     module = importlib.util.module_from_spec(spec)
-#
-#     # Register in sys.modules so it behaves like a normal `import <module>`
-#     sys.modules['configfile'] = module
-#
-#     spec.loader.exec_module(module)
-#     return module
-
-
 def utcnow():
     return datetime.now(timezone.utc).isoformat(timespec='seconds')
 
@@ -184,8 +121,8 @@ class Settings(BaseModel):
     ownerGroup: str|None = None
     accessGroups: List[str]|None = None
     classification: str|None = None
-    # createdAt: str|None = Field(default_factory=utcnow)
-    # ^pyscicat.client.ScicatCommError: Error in operation datasets_create: {'status': 400, 'message': '[{...},{"property":"createdAt","constraints":{"whitelistValidation":"property createdAt should not exist"}}]'}
+    # Note: a default_factory of `utcnow` for createdAt is rejected by the API:
+    # pyscicat.client.ScicatCommError: Error in operation datasets_create: {'status': 400, 'message': '[{...},{"property":"createdAt","constraints":{"whitelistValidation":"property createdAt should not exist"}}]'}
     createdAt: str|None = None
     createdBy: str|None = None
     dataFormat: str|None = None
@@ -212,8 +149,8 @@ class Settings(BaseModel):
     sourceFolderHost: str|None = None
     techniques: List[str]|None = None
     type: str|None = None
-    # updatedAt: str|None = Field(default_factory=utcnow)
-    # ^pyscicat.client.ScicatCommError: Error in operation datasets_create: {'status': 400, 'message': '[{"property":"updatedAt","constraints":{"whitelistValidation":"property updatedAt should not exist"}},{...}]'}
+    # Note: a default_factory of `utcnow` for updatedAt is rejected by the API:
+    # pyscicat.client.ScicatCommError: Error in operation datasets_create: {'status': 400, 'message': '[{"property":"updatedAt","constraints":{"whitelistValidation":"property updatedAt should not exist"}},{...}]'}
     updatedAt: str|None = None
     updatedBy: str|None = None
     validationStatus: str|None = None
@@ -239,30 +176,9 @@ class Settings(BaseModel):
         return '\n'.join(sorted(lines))
 
 
-
 def load_config(filepath: str):
     data = runpy.run_path(filepath)
     return Settings(**data)
-
-
-# def find_global_config_file(path=None):
-#     if path:
-#         return path
-#     elif 'CAMM_GLOBAL_CONFIG' in os.environ:
-#         return os.environ['CAMM_GLOBAL_CONFIG']
-#     else:
-#         # [TODO] Find the file.
-#         pass
-
-
-# def find_local_config_file(path=None):
-#     if path:
-#         return path
-#     elif 'CAMM_LOCAL_CONFIG' in os.environ:
-#         return os.environ['CAMM_LOCAL_CONFIG']
-#     else:
-#         # [TODO] Find the file.
-#         pass
 
 
 def settings_from_configfile(config_file):
@@ -276,7 +192,7 @@ def settings_from_configfile(config_file):
     return {key: data[key] for key in Settings.model_fields if key in data}
 
 
-# See `env_keys` above
+# See `env2setting` above
 def settings_from_env(environ=None, keys=env2setting):
     environ = environ or os.environ
     data = {}
@@ -287,7 +203,7 @@ def settings_from_env(environ=None, keys=env2setting):
 
 
 def settings_from_namespace(namespace):
-    # [TODO] Explicitely get values by name instead of getting everything from args.
+    # [TODO] Explicitly get values by name instead of getting everything from args.
     return vars(namespace)
 
 
@@ -367,5 +283,3 @@ def load_settings(config_file=None, env_config=None, cli_config=None, dropna=Tru
     #         raise FileNotFoundError(f'sourceFolder does not exist or is not a directory: {settings.sourceFolder}')
 
     return settings
-
-

@@ -54,12 +54,9 @@ def _set_permissions(
 
     # Process children before directories so traversal remains possible.
     for item in reversed(paths):
-        # # > Changing owner generally requires root or CAP_CHOWN. Changing
-        # # > group is normally allowed only to one of the caller's
-        # # > supplementary groups.
-        # if owner is not None or group is not None:
-        #     shutil.chown(item, user=owner, group=group)
-
+        # Note: owner/group are not applied. Changing owner generally requires
+        # root or CAP_CHOWN, and changing group is normally allowed only to one
+        # of the caller's supplementary groups.
         if item.is_dir():
             # sticky+read+execute
             mode = 0o1555
@@ -172,7 +169,6 @@ def copy_dataset(src, dst, ignore=None, dry_run=False):
     return dst
 
 
-
 def sha256sum(filepath, chunk_size=8192):
     hash_obj = hashlib.sha256()
 
@@ -245,7 +241,6 @@ class Checksums:
             if filepath.is_dir():
                 continue
             relpath = filepath.relative_to(self.root)
-            # print(relpath)
             hash = self._hash_func(filepath)
             self.data[f'{relpath}'] = {
                 'filepath': relpath,
@@ -297,7 +292,7 @@ class Checksums:
         ----------
         root: str|Path
             Filepaths are relative to root. By default, use `self.root="."`
-        chunck_size: int
+        chunk_size: int
 
         Returns
         -------
@@ -328,7 +323,7 @@ class Checksums:
     @classmethod
     def read(cls, filepath, algorithm='sha256'):
         '''
-        Read checkusms from file.
+        Read checksums from file.
 
         Returns
         -------

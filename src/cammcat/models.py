@@ -6,7 +6,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from pyscicat.model import (
     CreateDatasetOrigDatablockDto,
@@ -54,9 +54,6 @@ class DataOrigin(CaseInsensitiveEnum):
     hybrid = 'Hybrid'
 
 
-# class ScientificMetadata(BaseModel, extra='allow'):
-#     pass
-
 class ScientificMetadata(BaseModel, extra='allow'):
     authors: Optional[list[str]] = None
     cell_angle_alpha: Optional[str] = None
@@ -102,11 +99,12 @@ class ScientificMetadata(BaseModel, extra='allow'):
         # WARNING: This doesn't work in ipython with `%autoreload`:
         #   ----> 1 m.model_dump()
         #   File <string>:3, in model_dump(self, *args, **kwargs)
-        #         1 'Could not get source, probably due dynamically evaluated source code.'
+        #         1 'Could not get source, probably due to dynamically evaluated source code.'
         #   RuntimeError: super(): __class__ cell not found
-        kwargs.setdefault('exclude_none',True)
+        kwargs.setdefault('exclude_none', True)
         kwargs.setdefault('mode', 'json')
         return super().model_dump(*args, **kwargs)
+
 
 # Base classes, for reference
 # ---------------------------
@@ -139,7 +137,6 @@ class CAMMDataset(RawDataset):
     '''
     This is the primary class for handling CAMM datasets.
     '''
-    # scientificMetadata: Optional[dict[str,Any]] = None
     scientificMetadata: Optional[ScientificMetadata] = Field(
         default=None,
         title='Scientific Metadata',
@@ -159,13 +156,13 @@ class CAMMDataset(RawDataset):
         metadata.update(new)
         self.scientificMetadata = ScientificMetadata(**metadata)
 
-    def update_metadata_from_file(self, filepath:Path):
+    def update_metadata_from_file(self, filepath: Path):
         if filepath.suffix == '.nxs':
             metadata = nexus.get_metadata_from_nexus_file(filepath)
         elif filepath.suffix == '.cif':
             metadata = cif.get_metadata_from_cif_file(filepath)
         else:
-            raise NotImplementedError(f'Cannot extract metadata file type "{filepath.suffix}": {filepath}')
+            raise NotImplementedError(f'Cannot extract metadata from file type "{filepath.suffix}": {filepath}')
         self._update_scientific_metadata(metadata)
 
     def model_dump(self, *args, **kwargs):
@@ -174,7 +171,7 @@ class CAMMDataset(RawDataset):
         # WARNING: This doesn't work in ipython with `%autoreload`:
         #   ----> 1 m.model_dump()
         #   File <string>:3, in model_dump(self, *args, **kwargs)
-        #         1 'Could not get source, probably due dynamically evaluated source code.'
+        #         1 'Could not get source, probably due to dynamically evaluated source code.'
         #   RuntimeError: super(): __class__ cell not found
         kwargs.setdefault('mode', 'json')
         return super().model_dump(*args, **kwargs)
@@ -245,7 +242,7 @@ def get_numberOfFiles(sourceFolder):
 # size: int | None = None,
 def get_size(sourceFolder):
     '''
-    Based on example from `os.walk` example in Python docs.
+    Based on the `os.walk` example in the Python docs.
 
     Returns
     -------
@@ -333,12 +330,6 @@ def get_data_block(sourceFolder, chkAlg=None, relative_to=None, **kwargs):
                 )
             )
     size = sum([f.size for f in dataFileList])
-    # print(size)
-    # print(dataFileList)
-    # print(chkAlg)
-    # Hack because pydantic seems to think chkAlg is supposed to be an int, not a str.
-    # if chkAlg == 'sha256' or chkAlg == 'sha256sum':
-    #     chkAlg = 256
     return CreateDatasetOrigDatablockDto(
         size=size,
         dataFileList=dataFileList,
@@ -398,7 +389,7 @@ def new_dataset(
     '''
     Questions:
     - "owner" vs "creator" vs "PI" ???
-    - "pid" ? Seems to be assigned automatically on call to `client.datasets_create`s
+    - "pid" ? Seems to be assigned automatically on call to `client.datasets_create`
     - "{created,updated}At" ... location? time?
     - "version" for datasets? date? version process/pipeline that created it?
     - "...Archived" ?
@@ -413,7 +404,7 @@ def new_dataset(
                     {"property":"history","constraints":{"whitelistValidation":"property history should not exist"}}]'}
     '''
     # All of the args to this function are optional.
-    # Enforce required args explicitely after checking config.
+    # Enforce required args explicitly after checking config.
     if not contactEmail:
         raise ValueError('contactEmail is required')
 
@@ -454,11 +445,6 @@ def new_dataset(
         path = sourceFolder
 
     datasetName = datasetName or os.path.basename(path)
-
-    # if type_ == 'raw':
-    #     type_ = DatasetType.raw
-    # else:
-    #     type_ = DatasetType.derived
 
     return CAMMDataset(
         # Required
@@ -502,4 +488,3 @@ def new_dataset(
         validationStatus=validationStatus,
         version=version
     )
-

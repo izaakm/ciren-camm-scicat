@@ -56,7 +56,7 @@ def cli_add_dataset_to_repository(args):
             raise ValueError(f'--sourceFolder is not a directory or does not exist: {args.sourceFolder}')
     elif args.sourceFile:
         if args.sourceFile.is_file():
-            # The final path for a *file* is differnt:
+            # The final path for a *file* is different:
             # --sourceFile /path/to/filename.csv
             # dest:        $CAMM_REPO/<key[:2]>/<key[2:]>/filename/filename.csv
             # checksums:   $CAMM_REPO/<key[:2]>/<key[2:]>/checksums.sha256
@@ -67,7 +67,7 @@ def cli_add_dataset_to_repository(args):
             files = [args.sourceFile]
         else:
             sys.tracebacklimit = 0
-            raise ValueError(f'--soureFile is not a file or does not exist: {args.sourceFile}')
+            raise ValueError(f'--sourceFile is not a file or does not exist: {args.sourceFile}')
     else:
         sys.tracebacklimit = 0
         raise ValueError(
@@ -78,7 +78,7 @@ def cli_add_dataset_to_repository(args):
 
     if not settings.camm_repo:
         sys.tracebacklimit = 0
-        raise ValueError(f'--camm-repository is required.')
+        raise ValueError('--camm-repository is required.')
 
     if not os.path.isdir(settings.camm_repo):
         raise FileNotFoundError(f'CAMM Repo does not exist: "{settings.camm_repo}"')
@@ -87,11 +87,7 @@ def cli_add_dataset_to_repository(args):
         # Get checksums before copying data
         checksums = utils.Checksums(root=root, algorithm=args.chkAlg)
         checksums.hash_files(files)
-        # print(checksums.root)
-        # print(vars(checksums))
-        # checksums.write()
 
-    # name = args.datasetName or source_name
     if args.datasetName:
         warnings.warn('--datasetName is ignored')
     name = source_name
@@ -118,7 +114,6 @@ def cli_add_dataset_to_repository(args):
         if args.sourceFile:
             # Update the filename in the repo to include the additional parent directory.
             checksums.data[f'{args.sourceFile.name}']['filepath'] = pathlib.Path(f'{name}/{args.sourceFile.name}')
-        # print(vars(checksums))
         checksums.write(outpath=checksums.root/'checksums.sha256')
 
     if args.verify_checksums:
@@ -149,7 +144,7 @@ def cli_create(args):
         errors='raise'
     )
 
-    # [TODO] Each 'kind' of dataset could have it's own 'new_dataset' function
+    # [TODO] Each 'kind' of dataset could have its own 'new_dataset' function
     # to automatically extract metadata.
     kwargs = { **settings.model_dump() }
     if kwargs.get('camm_repo'):
@@ -181,13 +176,12 @@ def cli_create(args):
         )
 
         logger.debug('Adding dataset...')
-        # # Old, official pyscicat API
-        # dataset_id = client.datasets_create(dataset)
-        # New client API, return the dataset, not just the pid
+        # The CAMMClient API returns the dataset, not just the pid, unlike the
+        # old, official pyscicat API.
         dataset = client.datasets_create(dataset)
         dataset_id = dataset['pid']
 
-        logger.debug('Verifiying...')
+        logger.debug('Verifying...')
         success = False
         for i in range(3):
             try:
@@ -210,7 +204,6 @@ def cli_create(args):
             data_block
         )
         print(f'{dataset_id}')
-        # print(res)
     return 0
 
 
@@ -373,10 +366,7 @@ def cli_list_files(args):
     headerfmt = linefmt.replace('>', '<')
     print(headerfmt.format(pid='PID', uid='UID', gid='GID', size='Size', mtime='mTime', filepath='Filepath'))
     for pid in args.dataset_id:
-        # dataset = client.get_dataset_by_pid(pid)
-        # print(json.dumps(dataset, indent=2))
         data_blocks = client.get_dataset_origdatablocks(pid)
-        # print(json.dumps(data_blocks, indent=2))
         for block in data_blocks:
             for item in block['dataFileList']:
                 uid = item['uid']
@@ -384,7 +374,6 @@ def cli_list_files(args):
                 size = item['size']
                 mtime = item['time']
                 filepath = item['path']
-                # print(pid, uid, gid, size, mtime, filepath)
                 print(linefmt.format(pid=pid, uid=uid, gid=gid, size=size, mtime=mtime, filepath=filepath))
 
 
@@ -431,9 +420,8 @@ def _add_dataset_args(parser):
         required=True
     )
     # Metadata => Optional
-    # createdBy=createdBy,                        # Error: ... "should not exist"???
-    # history=history,                            # Error: ... "should not exist"???
-    # updatedBy=updatedBy,                         # Error: ... "should not exist"???
+    # Note: createdBy, history and updatedBy are intentionally absent; the API
+    # rejects them with: ... "should not exist"???
     parser.add_argument('--accessGroups', type=str, nargs='*')
     parser.add_argument('--classification', type=str)
     parser.add_argument('--createdAt', type=str)
@@ -472,8 +460,6 @@ def _add_dataset_args(parser):
 
 
 def cli():
-    res = 0
-
     parser = argparse.ArgumentParser()
     parser.add_argument('--log-level', default=logging.WARNING, type=parse_log_level)
     parser.add_argument('--config-file', default=os.getenv(_env_camm_config_file, ''))
@@ -571,7 +557,7 @@ def cli():
     )
 
     # ========================================================================
-    # Add dataset to respository
+    # Add dataset to repository
     # [TODO] Optional: Instead of copying the 'sourceFolder', tar everything up
     # so the repository has only tar files. Or possibly hdf5 files???
     # ========================================================================
@@ -637,7 +623,6 @@ def cli():
         nargs='*'
     )
 
-
     # ========================================================================
     # Model
     # ========================================================================
@@ -658,7 +643,6 @@ def cli():
     # Parse args
     # ========================================================================
     args = parser.parse_args()
-    # print(args)
 
     logging.basicConfig(level=args.log_level)
 
