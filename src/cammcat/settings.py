@@ -118,6 +118,7 @@ env2setting[_env_camm_token] = 'token'
 env2setting[_env_camm_username] = 'username'
 env2setting[_env_camm_password] = 'password'
 env2setting[_env_camm_base_url] = 'base_url'
+env2setting[_env_camm_repo] = 'camm_repo'
 
 # Helper: contactemail => contactEmail
 casefold_settings = {setting.casefold():setting for setting in list_of_settings}
@@ -266,9 +267,13 @@ def load_config(filepath: str):
 
 def settings_from_configfile(config_file):
     '''
-    Simple wrapper to produce a dict from a *module* (the config file).
+    Return only the settings explicitly assigned in a config file.
+
+    Using `vars(load_config(...))` would include every `Settings` default,
+    which would then override environment variables and CLI arguments.
     '''
-    return vars(load_config(config_file))
+    data = runpy.run_path(config_file)
+    return {key: data[key] for key in Settings.model_fields if key in data}
 
 
 # See `env_keys` above
