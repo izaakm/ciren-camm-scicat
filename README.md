@@ -14,12 +14,9 @@ Connect to the scicat frontend in your browser at:
 
 [vpn]: https://utk.teamdynamix.com/TDClient/2277/OIT-Portal/KB/Article/130338/Virtual-Private-Network-VPN-User-Guide
 
-> [!WARNING]
-> We are currenlty using a self-signed cert for TLS/HTTPS; you will see a
-> warning from your browser when navigating to the URL.
-
 > [!NOTE]
-> Note that the base url for connecting the CLI is different:
+> Note that the base url for connecting the CLI (below) is different from the
+> one used in the browser to connect to the web GUI:
 >
 > ```
 > https://scicat-ciren.cn.isaac.utk.edu/api/v3
