@@ -387,7 +387,10 @@ def new_dataset(
         **kwargs                                    # Catch all
     ):
     '''
+    [TODO] use `type_` to switch between DerivedDataset and RawDataset.
+
     Questions:
+
     - "owner" vs "creator" vs "PI" ???
     - "pid" ? Seems to be assigned automatically on call to `client.datasets_create`
     - "{created,updated}At" ... location? time?
