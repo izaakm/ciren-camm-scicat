@@ -80,7 +80,7 @@ pip install .
 Optional config file:
 
 ```sh
-tee /path/to/config.py << EOF
+tee cammconfig.py << EOF
 # ========================================================================
 # Specify the path to this file:
 #
@@ -95,8 +95,6 @@ tee /path/to/config.py << EOF
 # Client settings
 # ========================================================================
 # base_url = 'https://scicat-ciren.cn.isaac.utk.edu/api/v3'
-# username = '<NetID>'
-# password = '<Password>'
 
 # ========================================================================
 # Data repository
@@ -153,12 +151,12 @@ Optional environment variables:
 ```sh
 tee -a .env << EOF
 # Environment variables override config.py
+export CAMM_CONFIG_FILE="${PWD}/cammconfig.py"
 export CAMM_DATALAKE="/path/to/camm/data/lake"
 export CAMM_BASE_URL="https://scicat-ciren.cn.isaac.utk.edu/api/v3"
 export CAMM_USERNAME="<NetID>"
 export CAMM_PASSWORD="<Password>"
 # export CAMM_TOKEN="<token from web GUI>"
-# export CAMM_CONFIG_FILE="/path/to/config.py"
 export CURL_CA_BUNDLE="${PWD}/certs/scicat.crt"
 EOF
 ```
