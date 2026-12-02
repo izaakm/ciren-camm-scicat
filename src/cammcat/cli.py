@@ -12,7 +12,7 @@ import warnings
 from cammcat.settings import (
     _env_camm_config_file,
     _env_camm_base_url,
-    _env_camm_repo
+    _env_camm_datalake
 )
 
 
@@ -21,9 +21,9 @@ logger = logging.getLogger(__name__)
 # ========================================================================
 # CLI
 # ========================================================================
-def cli_add_dataset_to_repository(args):
+def cli_add_dataset_to_datalake(args):
     '''
-    Add dataset to the CAMM repository. The default is to copy the entire
+    Add dataset to the CAMM lake. The default is to copy the entire
     contents of given source directory (or file).
     '''
     from cammcat.settings import load_settings
@@ -76,12 +76,12 @@ def cli_add_dataset_to_repository(args):
             f'--sourceFile={args.sourceFile}'
         )
 
-    if not settings.camm_repo:
+    if not settings.datalake:
         sys.tracebacklimit = 0
-        raise ValueError('--camm-repository is required.')
+        raise ValueError('--datalake is required.')
 
-    if not os.path.isdir(settings.camm_repo):
-        raise FileNotFoundError(f'CAMM Repo does not exist: "{settings.camm_repo}"')
+    if not os.path.isdir(settings.datalake):
+        raise FileNotFoundError(f'CAMM data lake directory does not exist: "{settings.datalake}"')
 
     if args.checksums or args.verify_checksums:
         # Get checksums before copying data
@@ -92,7 +92,7 @@ def cli_add_dataset_to_repository(args):
         warnings.warn('--datasetName is ignored')
     name = source_name
     dest = utils.get_dest_path(
-        parent=settings.camm_repo,
+        parent=settings.datalake,
         key=key,
         name=name
     )
@@ -147,15 +147,15 @@ def cli_create(args):
     # [TODO] Each 'kind' of dataset could have its own 'new_dataset' function
     # to automatically extract metadata.
     kwargs = { **settings.model_dump() }
-    if kwargs.get('camm_repo'):
-        kwargs['relative_to'] = kwargs['camm_repo']
+    if kwargs.get('datalake'):
+        kwargs['relative_to'] = kwargs['datalake']
     if args.datasetName == '.':
         kwargs['datasetName'] = os.path.basename(settings.sourceFolder)
     dataset = new_dataset(**kwargs)
 
     kwargs = { **settings.model_dump() }
-    if kwargs.get('camm_repo'):
-        kwargs['relative_to'] = kwargs['camm_repo']
+    if kwargs.get('datalake'):
+        kwargs['relative_to'] = kwargs['datalake']
     data_block = get_data_block(**kwargs)
 
     if args.metadata_file:
@@ -476,11 +476,11 @@ def cli():
 
     parse_add = subparsers.add_parser(
         'add',
-        help='Add (copy) dataset to CAMM data repository.',
-        description=cli_add_dataset_to_repository.__doc__,
+        help='Add (copy) dataset to CAMM data lake.',
+        description=cli_add_dataset_to_datalake.__doc__,
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
-    parse_add.set_defaults(func=cli_add_dataset_to_repository)
+    parse_add.set_defaults(func=cli_add_dataset_to_datalake)
 
     parse_attach_datafiles = subparsers.add_parser(
         'attach',
@@ -525,11 +525,11 @@ def cli():
         choices=['sha256']
     )
     parse_create.add_argument(
-        '--camm-repository',
-        dest='camm_repo',
+        '--datalake',
+        dest='datalake',
         help="Destination directory for the data.",
         type=pathlib.Path,
-        default=os.getenv(_env_camm_repo)
+        default=os.getenv(_env_camm_datalake)
     )
     parse_create.add_argument(
         '--get-metadata-from-file',
@@ -557,27 +557,27 @@ def cli():
     )
 
     # ========================================================================
-    # Add dataset to repository
+    # Add dataset to data lake
     # [TODO] Optional: Instead of copying the 'sourceFolder', tar everything up
-    # so the repository has only tar files. Or possibly hdf5 files???
+    # so the lake has only tar files(???) Or possibly hdf5 files???
     # ========================================================================
     parse_add_source_file_or_folder = parse_add.add_mutually_exclusive_group(required=True)
     parse_add_source_file_or_folder.add_argument(
         '--sourceFolder',
-        help='Path to directory. Copy the directory and all of its contents into the data repository.',
+        help='Path to directory. Copy the directory and all of its contents into the data lake.',
         type=pathlib.Path
     )
     parse_add_source_file_or_folder.add_argument(
         '--sourceFile',
-        help='Path to file. Copy the given file into the data repository.',
+        help='Path to file. Copy the given file into the data lake.',
         type=pathlib.Path,
     )
     parse_add.add_argument(
-        '--camm-repository',
-        dest='camm_repo',
+        '--datalake',
+        dest='datalake',
         help="Destination directory for the data.",
         type=pathlib.Path,
-        default=os.getenv(_env_camm_repo)
+        default=os.getenv(_env_camm_datalake)
     )
     parse_add.add_argument(
         '--chkAlg',

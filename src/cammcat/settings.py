@@ -18,7 +18,7 @@ _env_camm_token = 'CAMM_TOKEN'
 _env_camm_username = 'CAMM_USERNAME'
 _env_camm_password = 'CAMM_PASSWORD'
 _env_camm_base_url = 'CAMM_BASE_URL'
-_env_camm_repo = "CAMM_REPO"
+_env_camm_datalake = "CAMM_DATALAKE"
 
 
 # owner vs contact ??? ~> PI? ~> createdBy?
@@ -75,7 +75,7 @@ env2setting[_env_camm_token] = 'token'
 env2setting[_env_camm_username] = 'username'
 env2setting[_env_camm_password] = 'password'
 env2setting[_env_camm_base_url] = 'base_url'
-env2setting[_env_camm_repo] = 'camm_repo'
+env2setting[_env_camm_datalake] = 'datalake'
 
 # Helper: contactemail => contactEmail
 casefold_settings = {setting.casefold():setting for setting in list_of_settings}
@@ -108,7 +108,7 @@ class Settings(BaseModel):
     token: str|None = None
     username: str|None = None
     password: str|None = None
-    camm_repo: pathlib.Path|None = None
+    datalake: pathlib.Path|None = None
 
     # Dataset settings
     # owner vs contact ??? ~> PI? ~> createdBy?
