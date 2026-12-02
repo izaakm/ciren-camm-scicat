@@ -20,6 +20,16 @@ def _safe_headers(headers):
     }
 
 
+def _normalize_token(token):
+    '''Strip whitespace and an optional "Bearer " prefix from a token.'''
+    if not isinstance(token, str):
+        return token
+    token = token.strip()
+    if token.casefold().startswith('bearer '):
+        token = token[len('bearer '):].strip()
+    return token
+
+
 # ========================================================================
 # Client
 # ========================================================================
@@ -74,7 +84,7 @@ class CAMMClient(ScicatClient):
         )
         self._username = username  # default username
         self._password = password  # default password
-        self._token = token  # store token here
+        self._token = _normalize_token(token)  # store token here
         self._headers = {}  # store headers
         self._auth_method = auth_method
         self._verify = verify
@@ -265,9 +275,26 @@ class CAMMClient(ScicatClient):
 
     def login(self):
         """
-        Attempts to authenticate using the stored username and password.
+        Attempts to authenticate.
+
+        If a token was provided, use it directly and verify it with a
+        lightweight API request. Otherwise, exchange the stored username and
+        password for a token.
         Does not check if authentication has already occurred.
         """
+        if self._token:
+            self._headers["Authorization"] = f"Bearer {self._token}"
+            logger.info("Verifying provided token")
+            self.datasets_get_many(limit=1)
+            logger.debug('headers => %s', _safe_headers(self._headers))
+            return
+
+        if not self._username or not self._password:
+            raise ValueError(
+                "SciCat login credentials (username, password) must be "
+                "provided if token is not provided"
+            )
+
         self._token = self.get_token(
             self._base_url,
             self._username,

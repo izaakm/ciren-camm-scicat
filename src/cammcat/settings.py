@@ -80,6 +80,9 @@ env2setting[_env_camm_datalake] = 'datalake'
 # Helper: contactemail => contactEmail
 casefold_settings = {setting.casefold():setting for setting in list_of_settings}
 
+# Settings that should never be printed in plain text.
+_redacted_settings = frozenset({'token', 'password'})
+
 def standardize_setting_names(settings, errors='raise'):
     '''
     Given a list of "settings", get the standard name of that setting, e.g.:
@@ -166,6 +169,8 @@ class Settings(BaseModel):
     def list(self):
         lines = []
         for key, val in self.model_dump(exclude_none=True).items():
+            if key in _redacted_settings:
+                val = '<redacted>'
             lines.append(f'{key}={val}')
         return '\n'.join(sorted(lines))
 
