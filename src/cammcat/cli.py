@@ -25,6 +25,18 @@ def cli_add_dataset_to_datalake(args):
     '''
     Add dataset to the CAMM lake. The default is to copy the entire
     contents of given source directory (or file).
+
+    Should return the path in the data lake so someone can copy/paste into the next 'cammcat create' commmand.
+    Also, --log-level (???)
+
+    Output cammcat create command directly.
+
+    Fix permissions
+        <datalake>/key[:2]/key[2:]/path
+                   ^ this should be group writable
+
+    Inherit directory permissions:
+        setfacl -R -d -m g:<group_name>:rwX /path/to/directory
     '''
     from cammcat.settings import load_settings
     from cammcat import utils
@@ -120,7 +132,13 @@ def cli_add_dataset_to_datalake(args):
         # Optional, also validate checksums after copying data
         checksums.verify()
 
-    logger.info('Added %s' % dest)
+    # logger.info('Added %s' % dest)
+    print('Added dataset at directory:')
+    print(dest)
+
+    print('Create metadata record in database:')
+    print(f'  cammcat create --sourceFolder {dest} --datasetName "."')
+
     return 0
 
 def cli_attach_datafiles_to_dataset(args):
