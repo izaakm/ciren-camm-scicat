@@ -99,6 +99,11 @@ tee /path/to/config.py << EOF
 # password = '<Password>'
 
 # ========================================================================
+# Data repository
+# ========================================================================
+datalake="/path/to/camm/data/lake"
+
+# ========================================================================
 # Dataset settings
 # ========================================================================
 # owner vs contact ??? ~> PI? ~> createdBy?
@@ -148,11 +153,13 @@ Optional environment variables:
 ```sh
 tee -a .env << EOF
 # Environment variables override config.py
+export CAMM_DATALAKE="/path/to/camm/data/lake"
 export CAMM_BASE_URL="https://scicat-ciren.cn.isaac.utk.edu/api/v3"
 export CAMM_USERNAME="<NetID>"
 export CAMM_PASSWORD="<Password>"
 # export CAMM_TOKEN="<token from web GUI>"
 # export CAMM_CONFIG_FILE="/path/to/config.py"
+export CURL_CA_BUNDLE="${PWD}/certs/scicat.crt"
 EOF
 ```
 
