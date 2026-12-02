@@ -63,6 +63,17 @@ class TestCAMMClientInit:
         client = make_client(token='mytoken', username=None, password=None)
         assert client._token == 'mytoken'
 
+    def test_init_with_bearer_prefixed_token(self, make_client):
+        '''Token provided with "Bearer " prefix → prefix stripped.'''
+        client = make_client(token='Bearer mytoken', auto_login=False)
+        assert client._token == 'mytoken'
+        assert client._headers['Authorization'] == 'Bearer mytoken'
+
+    def test_init_strips_token_whitespace(self, make_client):
+        '''Token provided with surrounding whitespace → whitespace stripped.'''
+        client = make_client(token='  mytoken\n', auto_login=False)
+        assert client._token == 'mytoken'
+
     def test_init_without_token_requires_credentials(self, make_client):
         '''Missing credentials without token → raises ValueError.'''
         with pytest.raises(ValueError, match='SciCat login credentials'):
@@ -548,6 +559,28 @@ class TestLogin:
         client.login()
         
         assert client._token == 'newtoken'
+
+    @patch('cammcat.client.CAMMClient.get_token')
+    @patch('cammcat.client.CAMMClient.datasets_get_many')
+    def test_login_with_token_does_not_call_get_token(
+            self, mock_get_datasets, mock_get_token, make_client):
+        '''Token provided → login verifies the token instead of using LDAP.'''
+        client = make_client(token='mytoken', auto_login=False)
+        client.login()
+
+        mock_get_token.assert_not_called()
+        mock_get_datasets.assert_called_once_with(limit=1)
+        assert client._token == 'mytoken'
+        assert client._headers['Authorization'] == 'Bearer mytoken'
+
+    def test_login_without_token_requires_credentials(self, make_client):
+        '''No token and no credentials → login raises ValueError.'''
+        client = make_client(auto_login=False)
+        client._username = None
+        client._password = None
+
+        with pytest.raises(ValueError, match='SciCat login credentials'):
+            client.login()
 
 
 # ========================================================================

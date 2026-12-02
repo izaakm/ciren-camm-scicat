@@ -167,6 +167,20 @@ def test_settings_list_method(make_settings):
     assert any('contactEmail=alice@example.com' in line for line in lines)
 
 
+def test_settings_list_redacts_sensitive_values(make_settings):
+    '''Settings.list() does not print token or password in plain text.'''
+    s = make_settings(
+        token='secret-token',
+        password='secret-password',
+    )
+    result = s.list()
+
+    assert 'token=<redacted>' in result
+    assert 'password=<redacted>' in result
+    assert 'secret-token' not in result
+    assert 'secret-password' not in result
+
+
 def test_settings_list_attributes_method(make_settings):
     '''Settings.list_attributes() returns sorted all field names.'''
     s = make_settings()

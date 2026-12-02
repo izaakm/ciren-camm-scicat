@@ -304,3 +304,36 @@ def test_cli_list_files_prints_header_and_rows(monkeypatch, capsys):
     assert 'PID' in out
     assert 'Filepath' in out
     assert 'a.txt' in out
+
+
+# ========================================================================
+# login
+# ========================================================================
+
+
+def test_cli_login_uses_token(monkeypatch):
+    '''`cammcat login` passes a configured token to the client.'''
+    from cammcat.settings import Settings
+
+    recorded = {}
+
+    class FakeClient:
+        def login(self):
+            recorded['login_called'] = True
+
+    def fake_get_client(**kwargs):
+        recorded.update(kwargs)
+        return FakeClient()
+
+    monkeypatch.setattr(
+        'cammcat.settings.load_settings',
+        lambda **kwargs: Settings(token='tok')
+    )
+    monkeypatch.setattr('cammcat.client.get_client', fake_get_client)
+
+    cli.cli_login(Namespace(config_file=''))
+
+    assert recorded['token'] == 'tok'
+    assert recorded['username'] is None
+    assert recorded['password'] is None
+    assert recorded['login_called'] is True
