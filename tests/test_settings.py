@@ -182,10 +182,10 @@ def test_settings_list_attributes_method(make_settings):
 
 
 def test_settings_pathlib_path_field():
-    '''Settings accepts pathlib.Path for camm_repo field.'''
+    '''Settings accepts pathlib.Path for camm_datalake field.'''
     path = pathlib.Path('/tmp/test')
-    s = Settings(camm_repo=path)
-    assert s.camm_repo == path
+    s = Settings(datalake=path)
+    assert s.datalake == path
 
 
 def test_settings_list_fields():
@@ -478,7 +478,7 @@ def test_load_settings_merges_all_three_sources(make_config_file):
 
 
 # ========================================================================
-# Tests: configuration defaults and CAMM_REPO
+# Tests: configuration defaults and CAMM_DATALAKE
 # ========================================================================
 
 
@@ -489,31 +489,31 @@ def test_settings_from_configfile_excludes_unset_defaults(make_config_file):
     assert result == {'owner': 'Alice'}
 
 
-def test_settings_from_env_maps_camm_repo():
-    '''settings_from_env() maps CAMM_REPO to camm_repo.'''
-    result = settings_from_env(environ={'CAMM_REPO': '/data/camm'})
-    assert result['camm_repo'] == '/data/camm'
+def test_settings_from_env_maps_camm_datalake():
+    '''settings_from_env() maps CAMM_datalake to camm_datalake.'''
+    result = settings_from_env(environ={'CAMM_DATALAKE': '/data/camm'})
+    assert result['datalake'] == '/data/camm'
 
 
-def test_load_settings_camm_repo_env_over_file(make_config_file):
-    '''CAMM_REPO from the environment overrides the config file.'''
-    config_path = make_config_file(camm_repo='/from/config')
+def test_load_settings_camm_datalake(make_config_file):
+    '''CAMM_DATALAKE from the environment overrides the config file.'''
+    config_path = make_config_file(datalake='/from/config')
     result = load_settings(
         config_file=config_path,
-        env_config={'CAMM_REPO': '/from/env'},
+        env_config={'CAMM_DATALAKE': '/from/env'},
     )
-    assert result.camm_repo == pathlib.Path('/from/env')
+    assert result.datalake == pathlib.Path('/from/env')
 
 
-def test_load_settings_camm_repo_cli_over_env(make_config_file):
-    '''A CLI camm_repo value overrides CAMM_REPO from the environment.'''
-    config_path = make_config_file(camm_repo='/from/config')
+def test_load_settings_camm_datalake_and_cli(make_config_file):
+    '''A CLI camm_datalake value overrides CAMM_datalake from the environment.'''
+    config_path = make_config_file(camm_datalake='/from/config')
     result = load_settings(
         config_file=config_path,
-        env_config={'CAMM_REPO': '/from/env'},
-        cli_config=Namespace(camm_repo=pathlib.Path('/from/cli')),
+        env_config={'CAMM_DATALAKE': '/from/env'},
+        cli_config=Namespace(datalake=pathlib.Path('/from/cli')),
     )
-    assert result.camm_repo == pathlib.Path('/from/cli')
+    assert result.datalake == pathlib.Path('/from/cli')
 
 
 def test_load_settings_env_creation_time_not_overridden_by_config_default(make_config_file):

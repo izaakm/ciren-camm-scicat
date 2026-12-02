@@ -43,9 +43,9 @@ class CommandRecorder:
 
 
 def test_cli_dispatches_add(monkeypatch, run_cli, tmp_path):
-    '''`cammcat add` dispatches to cli_add_dataset_to_repository.'''
+    '''`cammcat add` dispatches to cli_add_dataset_to_datalake.'''
     recorder = CommandRecorder()
-    monkeypatch.setattr(cli, 'cli_add_dataset_to_repository', recorder)
+    monkeypatch.setattr(cli, 'cli_add_dataset_to_datalake', recorder)
 
     result = run_cli('add', '--sourceFolder', tmp_path)
 
@@ -57,7 +57,7 @@ def test_cli_dispatches_add(monkeypatch, run_cli, tmp_path):
 def test_cli_dispatches_add_source_file(monkeypatch, run_cli, tmp_path):
     '''`cammcat add --sourceFile` parses the file path.'''
     recorder = CommandRecorder()
-    monkeypatch.setattr(cli, 'cli_add_dataset_to_repository', recorder)
+    monkeypatch.setattr(cli, 'cli_add_dataset_to_datalake', recorder)
     source = tmp_path / 'data.csv'
 
     result = run_cli('add', '--sourceFile', source)
@@ -192,7 +192,7 @@ def _add_namespace(**overrides):
         config_file='',
         sourceFolder=None,
         sourceFile=None,
-        camm_repo=None,
+        camm_datalake=None,
         checksums=False,
         verify_checksums=False,
         chkAlg='sha256',
@@ -209,48 +209,48 @@ def test_cli_add_rejects_missing_source_folder(monkeypatch, tmp_path):
 
     monkeypatch.setattr(
         'cammcat.settings.load_settings',
-        lambda **kwargs: Settings(camm_repo=tmp_path)
+        lambda **kwargs: Settings(camm_datalake=tmp_path)
     )
     args = _add_namespace(
         sourceFolder=tmp_path / 'missing',
-        camm_repo=tmp_path,
+        camm_datalake=tmp_path,
     )
 
     with pytest.raises(ValueError, match='not a directory'):
-        cli.cli_add_dataset_to_repository(args)
+        cli.cli_add_dataset_to_datalake(args)
 
 
-def test_cli_add_requires_camm_repository(monkeypatch, tmp_path):
-    '''A missing CAMM repository setting raises a ValueError.'''
+def test_cli_add_requires_camm_datalake(monkeypatch, tmp_path):
+    '''A missing CAMM datalake setting raises a ValueError.'''
     from cammcat.settings import Settings
 
     source = tmp_path / 'source'
     source.mkdir()
     monkeypatch.setattr(
         'cammcat.settings.load_settings',
-        lambda **kwargs: Settings(camm_repo=None)
+        lambda **kwargs: Settings(datalake=None)
     )
     args = _add_namespace(sourceFolder=source)
 
-    with pytest.raises(ValueError, match='camm-repository'):
-        cli.cli_add_dataset_to_repository(args)
+    with pytest.raises(ValueError, match='datalake'):
+        cli.cli_add_dataset_to_datalake(args)
 
 
-def test_cli_add_rejects_nonexistent_camm_repository(monkeypatch, tmp_path):
-    '''A CAMM repository path that does not exist raises FileNotFoundError.'''
+def test_cli_add_rejects_nonexistent_camm_datalake(monkeypatch, tmp_path):
+    '''A CAMM datalake path that does not exist raises FileNotFoundError.'''
     from cammcat.settings import Settings
 
     source = tmp_path / 'source'
     source.mkdir()
-    repo = tmp_path / 'missing-repo'
+    datalake = tmp_path / 'missing-datalake'
     monkeypatch.setattr(
         'cammcat.settings.load_settings',
-        lambda **kwargs: Settings(camm_repo=repo)
+        lambda **kwargs: Settings(datalake=datalake)
     )
-    args = _add_namespace(sourceFolder=source, camm_repo=repo)
+    args = _add_namespace(sourceFolder=source, datalake=datalake)
 
-    with pytest.raises(FileNotFoundError, match='CAMM Repo does not exist'):
-        cli.cli_add_dataset_to_repository(args)
+    with pytest.raises(FileNotFoundError, match='CAMM data lake directory does not exist'):
+        cli.cli_add_dataset_to_datalake(args)
 
 
 # ========================================================================
