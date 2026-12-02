@@ -46,10 +46,10 @@ pip install .
 
     usage: cammcat [-h] [--log-level LOG_LEVEL] [--config-file CONFIG_FILE]
                    [--scicat-base-url BASE_URL] [--dry-run]
-                   {help,add,config,show,list,list-files,update} ...
+                   {help,add,attach,create,config,model,show,login,list,list-files,update} ...
 
     positional arguments:
-      {help,add,config,show,list,list-files,update}
+      {help,add,attach,create,config,model,show,login,list,list-files,update}
 
     options:
       -h, --help            show this help message and exit
@@ -73,9 +73,9 @@ pip install .
 > ```
 
 > [!IMPORTANT]
-> Your **username** and **password** **must** be specific in either the
-> config.py file or as env variables. If you provide both, the env variables
-> take precedence over the config file.
+> Authenticate with **either** a token or your LDAP username and password.
+> A token is preferred and takes precedence when both are provided. Env
+> variables take precedence over the config file.
 
 Optional config file:
 
@@ -95,6 +95,13 @@ tee cammconfig.py << EOF
 # Client settings
 # ========================================================================
 # base_url = 'https://scicat-ciren.cn.isaac.utk.edu/api/v3'
+
+# Authenticate with a token (preferred) ...
+# token = '<token from web GUI>'
+
+# ... or with your LDAP credentials:
+# username = '<NetID>'
+# password = '<Password>'
 
 # ========================================================================
 # Data repository
@@ -154,9 +161,11 @@ tee -a .env << EOF
 export CAMM_CONFIG_FILE="${PWD}/cammconfig.py"
 export CAMM_DATALAKE="/path/to/camm/data/lake"
 export CAMM_BASE_URL="https://scicat-ciren.cn.isaac.utk.edu/api/v3"
-export CAMM_USERNAME="<NetID>"
-export CAMM_PASSWORD="<Password>"
-# export CAMM_TOKEN="<token from web GUI>"
+# Authenticate with a token (preferred) ...
+export CAMM_TOKEN="<token from web GUI>"
+# ... or with your LDAP credentials:
+# export CAMM_USERNAME="<NetID>"
+# export CAMM_PASSWORD="<Password>"
 export CURL_CA_BUNDLE="${PWD}/certs/scicat.crt"
 EOF
 ```
@@ -166,6 +175,48 @@ Then
 ```sh
 source .env
 ```
+
+
+## Authentication
+
+You can authenticate with either a token or your LDAP username and password.
+A token takes precedence if both are set.
+
+### Token
+
+Log in to the web GUI with your UTK NetID and password, then copy the token
+from your user menu (settings). Alternatively, open your browser's DevTools,
+find the login request to `/api/v3/auth/ldap` in the Network tab, and copy the
+`id` field from the response.
+
+```sh
+export CAMM_TOKEN="<token from web GUI>"
+```
+
+The CLI sends the token as `Authorization: Bearer <token>`. A leading
+`Bearer ` in the copied value is optional.
+
+Tokens expire. SciCat's default lifetime is one hour, though your server may
+use a different value. If requests start returning `401`, log in to the web
+GUI again and copy a fresh token.
+
+### Username and password
+
+```sh
+export CAMM_USERNAME="<NetID>"
+export CAMM_PASSWORD="<Password>"
+```
+
+The client logs in via LDAP and exchanges the credentials for a token.
+
+### Verify
+
+```sh
+cammcat login
+```
+
+This uses the configured token or credentials to make a test request to
+SciCat and reports an error if authentication fails.
 
 
 ## Examples
